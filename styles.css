@@ -1,0 +1,91 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --printer-w: 380px;
+  --printer-w-small: 416px;
+  --printer-h: calc(var(--printer-w) * 553 / 731);
+  --stack-gap: clamp(16px, 4vh, 56px);
+  --receipt-w: 364px;
+  --slot-y: 170px;
+  --print-overshoot: 80px;
+  --move-duration: 500ms;
+  --print-duration: 2200ms;
+}
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFF -10.94%, #FFD9F2 9.26%, #F2D4FF 45.33%, #D5F1FF 79.24%, #CFF0FF 139.11%);
+  font-family: "Pixelify Sans", sans-serif;
+}
+
+.intro {
+  position: fixed;
+  bottom: calc(50% + var(--printer-h) / 2 + var(--stack-gap));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 3;
+  transition: opacity 300ms;
+}
+
+h1 { color: #AC4C95; font-size: 40px; font-weight: 500; }
+.hint { color: #9b4f89; font-size: 18px; margin-top: 8px; }
+
+.printer-wrap {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: var(--printer-w);
+  max-width: 90vw;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  cursor: pointer;
+  transition: top var(--move-duration) cubic-bezier(.7, 0, .3, 1), transform var(--move-duration) cubic-bezier(.7, 0, .3, 1), width var(--move-duration) cubic-bezier(.7, 0, .3, 1);
+}
+
+.printer-wrap:focus-visible { outline: 3px solid #7f69ff; outline-offset: 10px; border-radius: 16px; }
+
+.printer {
+  width: 100%;
+  aspect-ratio: 731/553;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #ffb0da, #f58bc8 45%, #dd6cb6);
+  box-shadow: 0 16px 30px rgba(140, 62, 120, 0.25);
+}
+
+.heart { position: absolute; top: 14px; left: 40px; width: 60px; height: 60px; background: #fff; clip-path: path('M30,52 C-8,30 8,-8 30,10 C52,-8 68,30 30,52'); opacity: 0.9; }
+
+.printer-text { position: absolute; top: 38%; left: 50%; transform: translateX(-50%); font-size: 24px; color: #AC4C95; }
+
+.receipt {
+  position: fixed;
+  left: 50%;
+  bottom: var(--slot-y);
+  width: var(--receipt-w);
+  max-width: 80vw;
+  border: 2px solid #C76EAB;
+  background: #FFF;
+  box-shadow: 0 12px 28px rgba(172, 76, 149, 0.25), 0 4px 10px rgba(172, 76, 149, 0.15);
+  padding: 20px;
+  color: #9E6EDA;
+  text-decoration: none;
+  transform: translate(-50%, 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform var(--print-duration) cubic-bezier(.55, .05, .85, .55) var(--move-duration), opacity 200ms linear var(--move-duration);
+}
+
+.receipt h2 { color: #EC6E9E; margin-bottom: 12px; }
+.receipt p { line-height: 1.45; }
+.receipt-date { position: absolute; top: 12px; right: 16px; font-size: 12px; color: #C76EAB; }
+hr { border: none; border-top: 1px solid #C76EAB; margin: 8px 0 14px; }
+
+.is-printing .intro { opacity: 0; pointer-events: none; }
+.is-printing .printer-wrap { top: 100%; transform: translate(-50%, -100%); width: var(--printer-w-small); }
+.is-printing .receipt { transform: translate(-50%, calc(0px - var(--print-overshoot))); opacity: 1; pointer-events: auto; }
+
+.bg-sparkles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bg-sparkle { position: absolute; background: #fff; width: 2px; height: 2px; box-shadow: 0 0 4px rgba(255,255,255,.8); animation: sparkle-twinkle var(--dur,3s) ease-in-out var(--delay,0s) infinite; }
+@keyframes sparkle-twinkle { 0%,100% { opacity: 0; transform: translateY(0) scale(.6);} 50% { opacity: 1; transform: translateY(-6px) scale(1);} }
